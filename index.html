@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas | The platform for cloud, applications, data and AI</title>
+<meta name="description" content="Build and operate the services your organisation depends on, on infrastructure you control.">
+<meta name="theme-color" content="#0A1119">
+<link rel="icon" href="./brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./brand/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="./brand/apple-touch-icon.png">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body class="loading">
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+<div id="dim" aria-hidden="true"></div>
+<svg id="lead" aria-hidden="true"><path/><circle class="halo" r="9"/><circle class="dot" r="3"/></svg>
+<div id="tag" aria-hidden="true"></div>
+<header class="nav"></header>
+<nav class="rail" aria-label="Platform layers"></nav>
+<main id="main" tabindex="-1"></main>
+<footer class="foot"></footer>
+<dialog id="sheet" aria-labelledby="sheet-h"></dialog>
+<div id="jump" aria-hidden="true"></div>
+<div id="loader" role="status"><span>Loading Atlas</span><i></i></div>
+<noscript><style>#loader{display:none}</style><p style="padding:20vh 8vw">Atlas is the platform for cloud, applications, data and AI. Please enable JavaScript to view this site.</p></noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
