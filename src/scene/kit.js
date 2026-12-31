@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { SCREENS } from './ui.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export const C = { navy: 0x0a1119, panel: 0x172a35, teal: 0x028285, mint: 0x6fd6c8, white: 0xf3f8f8 };
@@ -6,8 +7,13 @@ export const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 
 /* ---------- materials ---------- */
+/* desktop gets a lacquer coat over the base colour and a faint brushed grain, so edges catch light like machined parts */
+const LOW = matchMedia('(pointer:coarse)').matches || innerWidth < 861; let grainT = null;
+const grain = () => (grainT ??= (() => { const t = canvasTex(256, 256, (g) => { g.fillStyle = '#c4c4c4'; g.fillRect(0, 0, 256, 256); const r = seeded(31); for (let i = 0; i < 2600; i++) { const v = r() > 0.5 ? 255 : 120; g.fillStyle = `rgba(${v},${v},${v},${r() * 0.16})`; g.fillRect(r() * 256 - 40, r() * 256, 30 + r() * 120, 1); } }); t.colorSpace = T.NoColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; return t; })());
+const COAT = { dark: [0.3, 0.5], mid: [0.3, 0.42], light: [0.25, 0.4], white: [0.4, 0.3], teal: [0.55, 0.28], mint: [0.4, 0.3] };
 const DEF = {
   dark: { color: 0x3a4d59, metalness: 0.6, roughness: 0.4 },
+  slab: { color: 0x33454f, metalness: 0.3, roughness: 0.62 },
   mid: { color: 0x748b97, metalness: 0.65, roughness: 0.34 },
   light: { color: 0xd8e4e8, metalness: 0.6, roughness: 0.3 },
   white: { color: 0xe6eeee, metalness: 0.05, roughness: 0.45 },
@@ -31,13 +37,14 @@ export function make(kind) {
   if (kind === 'glass') m = addFresnel(new T.MeshStandardMaterial({ color: 0x9fd9d6, metalness: 0.1, roughness: 0.06, transparent: true, opacity: 0.055, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.7 }));
   else if (kind === 'rim') m = new T.MeshStandardMaterial({ color: 0x7fd8cf, metalness: 0.1, roughness: 0.12, transparent: true, opacity: 0.5, side: T.DoubleSide, depthWrite: false, emissive: 0x2a8f8c, emissiveIntensity: 0.35, envMapIntensity: 1.8 });
   else if (kind === 'line') m = new T.LineBasicMaterial({ color: 0xb6f0e8, transparent: true, opacity: 0.6 });
+  else if (COAT[kind] && !LOW) m = new T.MeshPhysicalMaterial({ ...DEF[kind], clearcoat: COAT[kind][0], clearcoatRoughness: COAT[kind][1], roughnessMap: grain() });
   else m = new T.MeshStandardMaterial(DEF[kind]);
   m.userData = { kind, color: m.color.clone(), op: m.opacity, em: m.emissive?.clone(), ei: m.emissiveIntensity };
   return m;
 }
 
 /* ---------- geometry ---------- */
-export const rb = (w, h, d, r = 0.035) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
+export const rb = (w, h, d, r = 0.035) => new RoundedBoxGeometry(w, h, d, LOW || Math.max(w, h, d) < 0.2 ? 2 : 4, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
 export const cyl = (r, h, s = 48, r2 = r) => new T.CylinderGeometry(r2, r, h, s);
 export const tube = (pts, r = 0.03, seg = 40) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => V(...p))), seg, r, 8);
 
@@ -59,46 +66,17 @@ export const pcb = () => canvasTex(1024, 640, (g, w, h) => {
     g.stroke(); g.fillStyle = 'rgba(190,235,228,.55)'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill();
   }
 });
-const bg = (g, w, h) => { g.fillStyle = '#0f1f29'; g.fillRect(0, 0, w, h); };
-const bar = (g, x, y, w, h, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, Math.min(h / 2, 8)); g.fill(); };
-export const SCREENS = {
-  app(g, w, h) {
-    bg(g, w, h); bar(g, 0, 0, w, 56, '#1c3440'); [30, 56, 82].forEach((x) => { g.fillStyle = '#4b6a78'; g.beginPath(); g.arc(x, 28, 7, 0, 7); g.fill(); });
-    bar(g, 130, 16, w - 260, 24, '#0f1f29'); bar(g, 30, 90, 150, h - 120, '#162a35');
-    for (let i = 0; i < 6; i++) bar(g, 50, 115 + i * 48, 105, 13, i === 1 ? '#6FD6C8' : '#35505d');
-    bar(g, 210, 90, 330, 24, '#e8f1f1'); bar(g, 210, 130, 220, 12, '#4b6a78');
-    for (let i = 0; i < 3; i++) { bar(g, 210 + i * 262, 170, 240, 120, '#1a323e'); bar(g, 230 + i * 262, 192, 80, 12, '#4b6a78'); bar(g, 230 + i * 262, 220, 130, 30, i === 1 ? '#6FD6C8' : '#d9e6e6'); }
-    for (let i = 0; i < 5; i++) { bar(g, 210, 320 + i * 54, w - 240, 42, '#162a35'); bar(g, 230, 335 + i * 54, 200 + (i * 67) % 160, 12, '#89a3ae'); bar(g, w - 150, 333 + i * 54, 90, 16, i % 2 ? '#028285' : '#35505d'); }
-  },
-  code(g, w, h) {
-    bg(g, w, h); bar(g, 0, 0, 70, h, '#162a35'); const r = seeded(9);
-    for (let i = 0; i < 15; i++) { let x = 110 + [0, 1, 1, 2, 2, 1, 0][i % 7] * 40; bar(g, 28, 34 + i * 40, 16, 10, '#35505d'); for (let k = 0; k < 2 + r() * 3; k++) { const l = 40 + r() * 130; bar(g, x, 32 + i * 40, l, 13, ['#6FD6C8', '#d9e6e6', '#4b6a78', '#028285'][Math.floor(r() * 4)]); x += l + 16; } }
-  },
-  chart(g, w, h) {
-    bg(g, w, h); bar(g, 40, 40, 220, 22, '#e8f1f1'); bar(g, 40, 78, 140, 12, '#4b6a78');
-    g.strokeStyle = '#24404d'; g.lineWidth = 2; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(40, 160 + i * 90); g.lineTo(w - 40, 160 + i * 90); g.stroke(); }
-    [0.4, 0.55, 0.48, 0.7, 0.82, 0.76, 0.95].forEach((v, i) => bar(g, 60 + i * (w - 110) / 7, h - 50 - v * 380, 50, v * 380, i === 6 ? '#6FD6C8' : '#028285'));
-  },
-  table(g, w, h) {
-    bg(g, w, h); bar(g, 0, 0, w, 70, '#028285');
-    for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) bar(g, 36 + k * (w - 50) / 4, 104 + i * 54, (w / 4 - 50) * (0.5 + ((i * 7 + k * 3) % 5) / 10), 16, k === 0 ? '#d9e6e6' : '#4b6a78');
-  },
-  search(g, w, h) {
-    bg(g, w, h); bar(g, 36, 40, w - 72, 60, '#24404d'); g.strokeStyle = '#6FD6C8'; g.lineWidth = 6; g.beginPath(); g.arc(72, 68, 13, 0, 7); g.moveTo(82, 78); g.lineTo(92, 88); g.stroke();
-    for (let i = 0; i < 4; i++) { bar(g, 36, 140 + i * 118, w - 72, 96, '#162a35'); bar(g, 60, 162 + i * 118, 220, 16, '#d9e6e6'); bar(g, 60, 194 + i * 118, 320, 11, '#4b6a78'); }
-  },
-  chat(g, w, h) {
-    bg(g, w, h); bar(g, 0, 0, w, 90, '#1c3440'); bar(g, 150, 38, 212, 18, '#e8f1f1');
-    [[150, 130, 322, 90, '#028285'], [40, 250, 380, 190, '#1f3a47'], [210, 470, 262, 70, '#028285'], [40, 570, 350, 230, '#1f3a47']].forEach(([x, y, a, b, c], i) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, a, b, 24); g.fill(); for (let k = 0; k < Math.floor(b / 45); k++) bar(g, x + 28, y + 28 + k * 36, (a - 56) * (k % 2 ? 0.65 : 0.95), 12, i % 2 ? '#a9bfc8' : '#e8f1f1'); });
-    bar(g, 40, 880, w - 80, 70, '#24404d');
-  },
-};
 export function screenMesh(part, type, w, h, tw, th) {
-  const m = new T.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: canvasTex(tw, th, SCREENS[type]), emissiveIntensity: 0.8, roughness: 0.25 });
-  m.userData = { kind: 'screen', color: m.color.clone(), em: m.emissive.clone(), ei: 0.8, op: 1 };
+  const m = new T.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: canvasTex(tw, th, typeof type === 'function' ? type : SCREENS[type]), emissiveIntensity: 0.92, roughness: 0.16 });
+  m.userData = { kind: 'screen', color: m.color.clone(), em: m.emissive.clone(), ei: 0.92, op: 1 };
   part.own.push(m);
   return new T.Mesh(new T.PlaneGeometry(w, h), m);
 }
+
+/* an interface card with real thickness: rounded body, bevelled edge, screen on the front */
+const round = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2, P = Math.PI; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -P / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, P / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, P / 2, P); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, P, P * 1.5); return s; };
+export function cardGeo(w, h, d, r = 0.08) { const g = new T.ExtrudeGeometry(round(w, h, r), { depth: d, bevelEnabled: true, bevelSize: 0.014, bevelThickness: 0.014, bevelSegments: 3, curveSegments: 14 }); g.translate(0, 0, -d); return g; }
+export function faceGeo(w, h, r = 0.08) { const g = new T.ShapeGeometry(round(w, h, r), 14), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5); return g; }
 
 /* ---------- a part: assembled at `a`, revealed at `b` ---------- */
 export class Part {
@@ -122,6 +100,10 @@ export class Part {
     const m = this.add(geo, cube ? 'glass' : f, x, y, z, rx, ry, rz); m.castShadow = false; m.renderOrder = 2;
     m.add(new T.LineSegments(new T.EdgesGeometry(geo), this.mat('line')));
     return m;
+  }
+  /** interface card, front face on z */
+  card(w, h, type, px, x = 0, y = 0, z = 0, body = 'light', d = 0.07) {
+    const g = this.group(x, y, z); this.into(g, () => { this.add(cardGeo(w, h, d), body); const f = screenMesh(this, type, 1, 1, px, Math.round(px * h / w)); f.geometry = faceGeo(w - 0.05, h - 0.05, 0.06); this.put(f, 0, 0, 0.018); }); return g;
   }
   group(x = 0, y = 0, z = 0) { const g = new T.Group(); g.position.set(x, y, z); this.g.add(g); return g; }
   into(group, fn) { const keep = this.g; this.g = group; fn(); this.g = keep; return group; }

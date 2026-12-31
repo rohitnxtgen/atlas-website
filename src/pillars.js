@@ -1,0 +1,61 @@
+// The three pillars and the delivery model. Copy comes from "Atlas extended.pptx", except Pillar 1, which the deck does not cover: its words are the brochure's.
+// One 3D scene per entry, in the same order.
+export const MODEL = [
+  { id: 'pillars', short: 'Three pillars', icon: 'columns', tag: 'Delivery model', title: 'Three pillars hold up one service',
+    text: 'The platform you have just climbed is the first pillar. NxtGen operations and engineering stand beside it.',
+    parts: [
+      ['Pillar 1. Atlas software', 'Eight platform layers, with Atlas Control and Atlas Assurance across them.'],
+      ['Pillar 2. NxtGen Operations', 'An operating practice that reaches from the site and GPU fleet through cloud, network, data, security and recovery.'],
+      ['Pillar 3. NxtGen AI & Engineering', 'Starts with an outcome, then brings data, build, assurance and operations together.'],
+    ] },
+  { id: 'software', short: 'Atlas software', icon: 'stack', tag: 'Pillar 1. Atlas software', title: 'Eight layers, one platform',
+    text: 'Atlas turns server and GPU capacity into services that teams can request, use and operate on infrastructure their organisation controls.',
+    parts: [
+      ['Physical + cloud infrastructure', 'A physical estate becomes capacity teams can request, then self-service compute, networking and storage.'],
+      ['Runtime + application services', 'Managed clusters and queued jobs, with one common set of services for sign-in, traffic, state and background work.'],
+      ['Data Foundation + AI Foundry', 'Records, files, documents and events in one shared environment, and what is needed to take a model into production.'],
+      ['Inference + applications and agents', 'Models served through shared or dedicated endpoints, and applications and agents with their own owner and access rules.'],
+      ['Atlas Control', 'One place to request a service, follow its status and see what it uses.'],
+      ['Atlas Assurance', 'Service health, security and recovery, connected to the teams responsible.'],
+    ] },
+  { id: 'operations', short: 'Operations', icon: 'pulse', tag: 'Pillar 2. NxtGen Operations', title: 'Operations that keep the service ready',
+    text: 'NxtGen’s operating practice reaches from the site and GPU fleet through cloud, network, data, security and recovery. This breadth supports the whole service, not just one layer.',
+    parts: [
+      ['Foundation + cloud', 'Site, GPU fleet, RHOSO, VM/OS and storage operations.'],
+      ['Network + edge', 'Paths, IP, load balancing, CDN, firewall, VPN, WAF and DDoS.'],
+      ['Platform + data', 'Kubernetes, middleware, databases, pipelines and app runtime.'],
+      ['Security + trust', 'Identity, keys, SOC, endpoint, posture, assurance and response.'],
+      ['Recovery', 'Protected copies, restore testing, DR and cyber recovery.'],
+    ], sum: 'The same support model follows the workload from foundation through security and recovery.' },
+  { id: 'security', short: 'Security', icon: 'shield-check', tag: 'Pillar 2. NxtGen Operations', title: 'Security runs through the service',
+    text: 'Atlas sets and records platform controls. NxtGen operations teams protect and respond across the accepted environment, within the agreed authority.',
+    keys: ['Atlas control', 'NxtGen operations'],
+    parts: [
+      ['Identity + privilege', ['Tenant roles, access policy and approval record', 'SSO/MFA, privileged access, bastion and access reviews']],
+      ['Network + workload', ['Isolated network profiles and connected telemetry', 'Firewall, VPN, WAF, DDoS, endpoint and workload protection']],
+      ['Detection + response', ['Alert, ticket and audit context for the service', 'SOC, SIEM/SOAR, NDR, investigation and authorised containment']],
+      ['Assurance + data', ['Policy state and evidence linked to tenant and resource', 'Keys, posture, appsec, DLP, testing and forensics']],
+      ['Customer authority', 'The customer retains authority over identity, keys, risk decisions and consequential response actions.'],
+    ] },
+  { id: 'engineering', short: 'AI & Engineering', icon: 'brain', tag: 'Pillar 3. NxtGen AI & Engineering', title: 'From an AI use case to a supported service',
+    text: 'The work starts with an outcome, then brings data, build, assurance and operations together so the application is ready for real users.',
+    parts: [
+      ['1. Define', 'Outcome, architecture, model evaluation.'],
+      ['2. Prepare', 'Data readiness, retrieval, data products.'],
+      ['3. Build', 'Applications, APIs, agents, integration.'],
+      ['4. Prove', 'Migration, quality, performance, safeguards.'],
+      ['5. Operate', 'Workspace, serving, MLOps, application run.'],
+      ['6. Improve', 'Assurance, feedback, controlled releases.'],
+      ['Decisions that shape the service', 'Data rights, model and provider route, human approvals, production owner and acceptance evidence.'],
+    ], sum: 'The result is a production path with clear safeguards, evidence and a named service owner.' },
+  { id: 'delivery', short: 'Responsibilities', icon: 'user-check', tag: 'Delivery model', title: 'Responsibilities in <span class="nb">day-to-day</span> operation',
+    text: 'The model works because software actions, operating work and customer decisions have visible owners across the same service.',
+    keys: ['Atlas software', 'NxtGen service', 'Customer authority'],
+    parts: [
+      ['Provision', ['Executes released Ironic, VM and K8s lifecycle under policy', 'Operates host, cloud or workload systems for the service', 'Sets profiles, access, capacity and approval rules']],
+      ['Incident + change', ['Surfaces alerts, ticket context, approval and audit state', 'Validates impact; responds, implements and restores', 'Approves customer-impacting work and risk decisions']],
+      ['Recovery + security', ['Shows connected status and qualified automation', 'Configures backup, investigates, restores and contains within authority', 'Approves policy, first backup, restore and failover']],
+      ['AI production', ['Controls tenant access, tools and approved agent actions', 'Builds or operates the AI solution and model services', 'Approves data use, models, business actions and release']],
+    ], sum: 'A shared service context links provisioning, response, recovery and AI release to the right owner.' },
+];
+export const DELIVERY = MODEL.find((m) => m.id === 'delivery');

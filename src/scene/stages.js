@@ -1,6 +1,7 @@
 // Eight exploding diagrams, one per Atlas layer. Part order must match src/content.js.
 import * as T from 'three';
 import { Stage, V, rb, cyl, tube, pcb, screenMesh, canvasTex } from './kit.js';
+import { step, tagline, word } from './ui.js';
 
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 const grid = (nx, nz, sx, sz, y = 0) => range(nx * nz, (i) => [((i % nx) - (nx - 1) / 2) * sx, y, (Math.floor(i / nx) - (nz - 1) / 2) * sz]);
@@ -53,10 +54,10 @@ function cloud() {
   net.inst(new T.SphereGeometry(0.085, 20, 14), 'mint', nodes.map(([x, z]) => [x, 0.09, z]));
   [[0, 8], [1, 8], [4, 8], [5, 8], [8, 9], [1, 9], [2, 9], [5, 9], [6, 9], [9, 10], [2, 10], [3, 10], [6, 10], [7, 10]].forEach(([a, b]) => net.add(tube([[nodes[a][0], 0.07, nodes[a][1]], [nodes[b][0], 0.07, nodes[b][1]]], 0.018, 2), 'glow'));
   const vm = s.part(V(0, -0.35, 0), V(0, 1.55, 0), V(1.35, 0.42, 0.65));
-  const cores = grid(4, 2, 1.06, 1.24).map(([x, , z], i) => { const g = vm.group(x, 0, z); let c; vm.into(g, () => { vm.glass(0.82, 0.82, 0.82); c = vm.add(rb(0.36, 0.36, 0.36), i % 3 === 1 ? 'mint' : 'teal'); vm.add(rb(0.6, 0.03, 0.6), 'light', 0, -0.3, 0); }); vm.spread(g, x * 0.12, (i % 2) * 0.22, z * 0.2); return c; });
+  const cores = grid(4, 2, 1.06, 1.24).map(([x, , z], i) => { const g = vm.group(x, 0, z); let c; vm.into(g, () => { vm.glass(0.82, 0.82, 0.82); c = vm.group(); vm.into(c, () => { vm.add(rb(0.42, 0.07, 0.42, 0.02), 'light', 0, -0.14, 0); vm.add(rb(0.42, 0.1, 0.42, 0.03), i % 3 === 1 ? 'mint' : 'teal', 0, -0.01, 0); vm.add(rb(0.42, 0.07, 0.42, 0.02), 'light', 0, 0.12, 0); vm.add(rb(0.2, 0.02, 0.2, 0.006), 'glow', 0, 0.165, 0); }); vm.add(rb(0.6, 0.03, 0.6), 'light', 0, -0.3, 0); }); vm.spread(g, x * 0.12, (i % 2) * 0.22, z * 0.2); return c; });
   const blk = s.part(V(-1, -1.4, 0), V(-3.5, -1.2, 1.0), V(0, 0.62, 0.3), { pop: 1 });
-  blk.inst(rb(0.34, 0.34, 0.34), 'light', range(27, (i) => [((i % 3) - 1) * 0.4, (Math.floor(i / 9) - 1) * 0.4, (Math.floor(i / 3) % 3 - 1) * 0.4]).filter((_, i) => i % 5 !== 2));
-  blk.inst(rb(0.34, 0.34, 0.34), 'teal', range(27, (i) => [((i % 3) - 1) * 0.4, (Math.floor(i / 9) - 1) * 0.4, (Math.floor(i / 3) % 3 - 1) * 0.4]).filter((_, i) => i % 5 === 2));
+  blk.add(rb(1.5, 1.06, 0.95, 0.04), 'dark', 0, 0, -0.08); blk.add(rb(1.4, 0.03, 0.02, 0.008), 'glow', 0, 0.47, 0.41);
+  range(6, (i) => { const x = -0.575 + i * 0.23, out = i === 3, z = out ? 0.42 : 0.12; blk.add(rb(0.2, 0.82, 0.66, 0.02), out ? 'teal' : 'light', x, -0.03, z); blk.add(rb(0.05, 0.42, 0.05, 0.015), out ? 'light' : 'mid', x, -0.05, z + 0.35); blk.add(rb(0.06, 0.03, 0.02, 0.006), 'glow', x, 0.3, z + 0.335); });
   const fo = s.part(V(1, -1.4, 0), V(3.6, -1.2, 0.6), V(0, 0.7, 0.2), { pop: 1 });
   range(4, (i) => { fo.add(rb(1.1, 0.82, 0.06), i === 3 ? 'teal' : 'light', -0.1, 0.05 - i * 0.05, -0.45 + i * 0.2, -0.12); fo.add(rb(0.42, 0.14, 0.06), i === 3 ? 'teal' : 'light', -0.42, 0.5 - i * 0.05, -0.5 + i * 0.2, -0.12); });
   fo.add(cyl(0.33, 0.62), 'mid', 0.75, -0.2, 0.55); fo.add(cyl(0.335, 0.05), 'glow', 0.75, -0.05, 0.55);
@@ -85,11 +86,12 @@ function runtime() {
   grid(2, 2, 1.15, 0.92, 0.1).forEach(([x, y, z], i) => { ac.add(rb(0.95, 0.1, 0.76), 'mid', x, y, z); const n = [1, 4, 2, 7][i]; ac.inst(rb(0.84 / n - 0.03, 0.07, 0.64, 0.01), i % 2 ? 'glow' : 'light', range(n, (k) => [x - 0.42 + 0.84 / n * (k + 0.5), y + 0.08, z])); });
   const q = s.part(V(0.6, -1.75, 1.3), V(0.6, -1.5, 2.3), V(1.2, 0.55, 0));
   q.inst(rb(6, 0.07, 0.07), 'mid', [[0, 0, -0.32], [0, 0, 0.32]]); q.inst(cyl(0.05, 0.64, 14), 'light', range(20, (i) => [-2.85 + i * 0.3, 0, 0, Math.PI / 2]));
-  const jobs = range(6, (i) => q.add(rb([0.5, 0.7, 0.42][i % 3], [0.42, 0.34, 0.56][i % 3], 0.5), ['mint', 'light', 'teal'][i % 3], 0, 0.07 + [0.21, 0.17, 0.28][i % 3], 0));
+  const names = [['cube', 'Simulation', 0.7], ['database', 'Data processing', 0.45], ['brain', 'Training', 0.2]];
+  const jobs = range(5, (i) => { const g = q.group(0, 0.17, 0); q.into(g, () => { q.add(rb(1.0, 0.2, 0.62, 0.05), i % 3 === 2 ? 'teal' : 'light'); q.put(screenMesh(q, tagline(...names[i % 3]), 0.92, 0.5, 560, 304), 0, 0.103, 0, -Math.PI / 2); }); return g; });
   const ra = s.part(V(2.2, -1.5, 0.4), V(3.4, -1.1, 0.75), V(0, 0.55, 0), { pop: 1 });
   ra.glass(0.95, 0.95, 0.95); ra.add(rb(0.52, 0.52, 0.52), 'light'); ra.add(cyl(0.17, 0.05), 'teal', 0, 0, 0.28, Math.PI / 2);
   ra.add(rb(0.05, 0.13, 0.03, 0.01), 'white', -0.045, -0.015, 0.315, 0, 0, 0.75); ra.add(rb(0.05, 0.22, 0.03, 0.01), 'white', 0.045, 0.02, 0.315, 0, 0, -0.6);
-  s.tick = (t) => jobs.forEach((j, i) => { j.position.x = ((t * 0.32 + i * 0.95) % 5.7) - 2.85; });
+  s.tick = (t) => jobs.forEach((j, i) => { j.position.x = ((t * 0.32 + i * 1.14) % 5.7) - 2.85; const e = Math.min(1, (2.85 - Math.abs(j.position.x)) / 0.35); j.scale.setScalar(Math.max(0.001, e)); });
   return s;
 }
 
@@ -99,21 +101,20 @@ function services() {
   const b = s.base(); b.add(rb(4.1, 2.75, 0.12), 'dark', 0, 0.1, 0); b.put(screenMesh(b, 'app', 3.94, 2.6, 1024, 676), 0, 0.1, 0.066); b.add(rb(0.5, 0.7, 0.1), 'mid', 0, -1.55, -0.1); b.add(rb(1.8, 0.08, 1), 'mid', 0, -1.9, -0.1);
   const pop = { pop: 1 };
   const id = s.part(V(0, 0, -0.3), V(-3.25, 1.45, 0.5), V(0, 0.55, 0), pop);
-  id.add(rb(1.0, 0.82, 0.36, 0.1), 'teal', 0, -0.25, 0); id.add(new T.TorusGeometry(0.31, 0.075, 16, 40, Math.PI), 'light', 0, 0.2, 0); id.inst(cyl(0.075, 0.2, 20), 'light', [[-0.31, 0.15, 0], [0.31, 0.15, 0]]); id.add(cyl(0.1, 0.05), 'white', 0, -0.18, 0.19, Math.PI / 2); id.add(rb(0.07, 0.24, 0.05, 0.01), 'white', 0, -0.32, 0.19);
+  id.card(1.3, 1.36, 'signin', 512, 0, -0.1, 0).rotation.y = 0.22;
   const db = s.part(V(0, 0, -0.3), V(-3.1, -1.05, 1.0), V(0, 0.75, 0), pop);
   range(3, (i) => { db.add(cyl(0.66, 0.34, 64), i === 1 ? 'light' : 'teal', 0, -0.42 + i * 0.44, 0); db.add(cyl(0.62, 0.06, 64), 'glow', 0, -0.21 + i * 0.44, 0); });
   const ad = s.part(V(0, 0.3, -0.3), V(0, 2.45, 0.1), V(0.3, 0.5, 0.2), pop);
   const globe = ad.group(); ad.into(globe, () => { ad.add(new T.SphereGeometry(0.5, 40, 28), 'teal'); [0, 1, 2].forEach((i) => ad.add(new T.TorusGeometry(0.515, 0.012, 8, 60), 'mint', 0, 0, 0, 0, i * 1.047, 0)); [-0.25, 0, 0.25].forEach((y) => ad.add(new T.TorusGeometry(Math.sqrt(0.265 - y * y), 0.012, 8, 60), 'mint', 0, y, 0, Math.PI / 2)); });
   [-1, 0, 1].forEach((i) => ad.add(tube([[i * 0.25, -0.5, 0], [i * 0.8, -0.72, 0], [i * 1.1, -0.98, 0]], 0.022), 'glow'));
   const no = s.part(V(0, 0, -0.3), V(3.25, 1.45, 0.4), V(0, 0.6, 0), pop);
-  const bell = no.group(0, 0, 0); no.into(bell, () => { no.add(new T.LatheGeometry([[0, 0.45], [0.14, 0.43], [0.27, 0.3], [0.32, 0.05], [0.36, -0.18], [0.52, -0.34], [0.5, -0.4], [0, -0.4]].map(([x, y]) => new T.Vector2(x, y)), 48), 'light'); no.add(new T.SphereGeometry(0.12, 20, 14), 'mid', 0, -0.44, 0); no.add(new T.TorusGeometry(0.09, 0.03, 10, 24), 'light', 0, 0.5, 0); }); no.add(new T.SphereGeometry(0.15, 24, 16), 'glow', 0.4, 0.34, 0.2);
-  const sj = s.part(V(0, 0, -0.3), V(3.3, -0.55, 0.9), V(0, 0.65, 0), pop);
-  sj.add(cyl(0.64, 0.14, 64), 'mid', 0, 0, 0, Math.PI / 2); sj.add(cyl(0.56, 0.02, 64), 'white', 0, 0, 0.075, Math.PI / 2); sj.inst(rb(0.03, 0.1, 0.02, 0.005), 'dark', range(12, (i) => { const a = i / 12 * 6.283; return [Math.sin(a) * 0.46, Math.cos(a) * 0.46, 0.095, 0, 0, -a]; }));
-  const hand = (l, w, k) => { const g = sj.group(0, 0, 0.11); sj.into(g, () => sj.add(rb(w, l, 0.02, 0.005), k, 0, l / 2 - 0.05, 0)); return g; }, hh = hand(0.3, 0.05, 'dark'), mh = hand(0.44, 0.035, 'teal');
+  const notes = ['alert', 'push', 'mail'].map((k, i) => { const g = no.card(1.72, 0.52, k, 560, i * 0.07, 0.42 - i * 0.6, -i * 0.12); g.rotation.y = -0.2; return g; });
+  const sj = s.part(V(0, 0, -0.3), V(3.3, -0.55, 0.9), V(0, 0.76, 0), pop);
+  sj.card(1.42, 1.3, 'jobs', 480).rotation.y = -0.2;
   const mq = s.part(V(0, -0.5, -0.3), V(0.3, -1.45, 2.2), V(1.1, 0.35, 0), pop);
   const tb = mq.add(cyl(0.27, 3.6, 40), 'glass', 0, 0, 0, 0, 0, Math.PI / 2); tb.renderOrder = 3; [-1.8, 0, 1.8].forEach((x) => mq.add(new T.TorusGeometry(0.28, 0.035, 10, 40), 'light', x, 0, 0, 0, Math.PI / 2));
   const msg = range(6, (i) => { const g = mq.group(); mq.into(g, () => { mq.add(rb(0.36, 0.25, 0.08), i % 2 ? 'mint' : 'white'); mq.add(rb(0.2, 0.015, 0.02, 0.004), 'teal', -0.075, 0.03, 0.045, 0, 0, -0.6); mq.add(rb(0.2, 0.015, 0.02, 0.004), 'teal', 0.075, 0.03, 0.045, 0, 0, 0.6); }); return g; });
-  s.tick = (t) => { globe.rotation.y = t * 0.3; bell.rotation.z = Math.sin(t * 2.2) * 0.12; mh.rotation.z = -t * 0.8; hh.rotation.z = -t * 0.8 / 12; msg.forEach((m, i) => { m.position.x = ((t * 0.28 + i * 0.6) % 3.6) - 1.8; }); };
+  s.tick = (t) => { globe.rotation.y = t * 0.3; notes.forEach((n, i) => { n.position.z = -i * 0.12 + 0.16 * Math.max(0, Math.sin(t * 0.9 - i * 1.4)); }); msg.forEach((m, i) => { m.position.x = ((t * 0.28 + i * 0.6) % 3.6) - 1.8; }); };
   s.tick(0.7);
   return s;
 }
@@ -130,11 +131,11 @@ function data() {
   const pr = s.part(V(0, 0.5, 0), V(0, 2.25, 0), V(0.95, 0.1, 0.4));
   const rings = [1.05, 0.8, 0.55].map((r, i) => { const g = pr.group(0, -i * 0.12, 0); pr.into(g, () => { pr.add(new T.TorusGeometry(r, 0.055, 14, 72), 'light', 0, 0, 0, Math.PI / 2); pr.inst(cyl(0.012, 1, 6), 'mint', range(9, (k) => [(k - 4) * r / 4.8, 0, 0, Math.PI / 2, 0, 0, 2 * Math.sqrt(Math.max(0.01, r * r - ((k - 4) * r / 4.8) ** 2))])); }); pr.spread(g, 0, -i * 0.3, 0); return g; });
   const ct = s.part(V(-0.5, -0.6, 0.5), V(-2.5, 1.45, 0.7), V(0.2, 0.6, 0.3), pop);
-  ct.add(rb(1.3, 0.3, 1.1), 'dark', 0, -0.42, 0); range(7, (i) => { ct.add(rb(1.12, 0.8, 0.035), i === 3 ? 'mint' : 'white', 0, i === 3 ? 0.28 : 0, -0.42 + i * 0.14, -0.1); ct.add(rb(0.3, 0.12, 0.04), 'teal', -0.38 + (i % 3) * 0.36, (i === 3 ? 0.28 : 0) + 0.44, -0.46 + i * 0.14, -0.1); });
+  range(3, (i) => { ct.card(1.62, 1.12, 'catalog', 560, i * -0.12, 0.02 + i * 0.13, -i * 0.24, i ? 'mid' : 'light'); });
   const da = s.part(V(0.8, -0.4, 0), V(2.9, 0.65, 0), V(0.6, 0.75, 0.2), pop);
   ['chart', 'table', 'search'].forEach((k, i) => { const g = da.group(i * 0.38, (1 - i) * 0.32, (i - 1) * -0.65 + 0.2); g.rotation.y = -0.15; da.into(g, () => { da.add(rb(1.65, 1.65, 0.06), 'mid'); da.put(screenMesh(da, k, 1.55, 1.55, 600, 600), 0, 0, 0.036); }); });
   const ds = s.part(V(0.6, -1.2, 0.5), V(2.5, -1.55, 1.75), V(0.3, 0.7, 0.2), pop);
-  [['light', 3], ['teal', 2], ['mint', 1]].forEach(([k, n], j) => ds.inst(rb(0.42, 0.42, 0.42), k, range(n * n, (i) => [((i % n) - (n - 1) / 2) * 0.47, -0.25 + j * 0.46, (Math.floor(i / n) - (n - 1) / 2) * 0.47])));
+  [['Training', 1.6, 'light'], ['Fine-tuning', 1.3, 'teal'], ['Evaluation', 1.0, 'mint']].forEach(([n, w, k], j) => { ds.add(rb(w, 0.34, w * 0.72, 0.04), k, 0, -0.27 + j * 0.4, 0); ds.put(screenMesh(ds, word(n), w - 0.12, 0.24, Math.round(w * 420), 118), 0, -0.27 + j * 0.4, w * 0.36 + 0.004); });
   s.tick = (t) => { range(15, (i) => { const l = i % 3; o.position.set(((t * 0.5 + i * 0.173 * 3) % 2.6) - 1.9, [0.3, 0, -0.3][l], lanes[l]); o.rotation.set(t + i, 0, t * 0.6); o.updateMatrix(); bits.setMatrixAt(i, o.matrix); }); bits.instanceMatrix.needsUpdate = true; rings.forEach((r, i) => { r.rotation.y = t * (i % 2 ? -0.25 : 0.25); }); };
   s.tick(0);
   return s;
@@ -148,7 +149,7 @@ function foundry() {
   ws.add(rb(1.9, 0.09, 1.25), 'light', 0, 0, 0); ws.inst(rb(0.12, 0.03, 0.1, 0.01), 'dark', range(44, (i) => [-0.75 + (i % 11) * 0.15, 0.055, -0.35 + Math.floor(i / 11) * 0.135])); ws.add(rb(0.6, 0.012, 0.35, 0.005), 'mid', 0, 0.05, 0.4);
   const scr = ws.group(0, 0.03, -0.6); scr.rotation.x = -0.24; ws.into(scr, () => { ws.add(rb(1.9, 1.25, 0.06), 'light', 0, 0.63, 0); ws.put(screenMesh(ws, 'code', 1.78, 1.13, 1000, 636), 0, 0.63, 0.034); });
   const pl = s.part(V(0, -1.7, -0.6), V(0.4, -1.75, 1.9), V(0.55, 0.45, 0), pop);
-  pl.add(tube([[-1.5, 0, 0], [2.4, 0, 0]], 0.05, 4), 'mid'); range(4, (i) => { pl.add(rb(0.62, 0.62, 0.62, 0.08), ['light', 'teal', 'light', 'mint'][i], -1.0 + i * 1.05, 0, 0); pl.add(new T.TorusGeometry(0.15, 0.03, 10, 32), 'dark', -1.0 + i * 1.05, 0, 0.32); }); const tok = pl.add(new T.SphereGeometry(0.1, 20, 14), 'glow');
+  pl.add(tube([[-1.5, 0, 0], [2.4, 0, 0]], 0.05, 4), 'mid'); [['database', 'Prepare'], ['brain', 'Train'], ['seal-check', 'Evaluate'], ['package', 'Register']].forEach(([n, l], i) => { pl.card(0.86, 0.74, step(n, l, '', i === 1), 320, -1.0 + i * 1.05, 0, 0.12, i === 1 ? 'teal' : 'light', 0.3); }); const tok = pl.add(new T.SphereGeometry(0.1, 20, 14), 'glow');
   const tr = s.part(V(0, 0.2, -0.3), V(0, 0.55, -0.3), V(0.3, 1.45, 0));
   const L = [5, 7, 7, 4].map((n, l) => range(n * 3, (i) => V((l - 1.5) * 1.05, ((i % n) - (n - 1) / 2) * 0.42, (Math.floor(i / n) - 1) * 0.62)));
   L.forEach((ns, l) => { const g = tr.group(); tr.inst(new T.SphereGeometry(0.105, 20, 14), ['light', 'teal', 'teal', 'mint'][l], ns.map((p) => [p.x, p.y, p.z]), g); });
@@ -158,10 +159,10 @@ function foundry() {
   const lines = new T.LineSegments(lg, lm); lines.renderOrder = 2; tr.g.add(lines);
   const rg = s.part(V(1.5, -0.3, -0.5), V(3.3, 0.15, 0.1), V(0, 1.2, 0.3), pop);
   range(4, (i) => rg.add(rb(1.7, 0.06, 0.7), 'mid', 0, -1.05 + i * 0.72, 0)); rg.inst(rb(0.06, 2.2, 0.7), 'mid', [[-0.85, 0.02, 0], [0.85, 0.02, 0]]);
-  range(9, (i) => { rg.add(rb(0.4, 0.44, 0.44), i === 7 ? 'glow' : i % 3 === 1 ? 'teal' : 'light', -0.5 + (i % 3) * 0.5, -0.78 + Math.floor(i / 3) * 0.72, 0); rg.add(rb(0.2, 0.06, 0.02, 0.005), 'dark', -0.5 + (i % 3) * 0.5, -0.85 + Math.floor(i / 3) * 0.72, 0.23); });
+  range(9, (i) => { const x = -0.52 + (i % 3) * 0.52, y = -0.76 + Math.floor(i / 3) * 0.72; rg.add(rb(0.46, 0.48, 0.52, 0.04), i === 7 ? 'teal' : 'light', x, y, 0); rg.put(screenMesh(rg, word(`v${i + 1}`, i === 7 ? '#fff' : '#8ff0e2'), 0.38, 0.36, 160, 150), x, y, 0.264); });
   const as = s.part(V(0, 0.55, -0.3), V(0, 0.55, -0.3), V(0, 1.72, 0), pop);
   const scan = as.group(); as.into(scan, () => { as.add(new T.TorusGeometry(1.75, 0.05, 14, 100), 'light', 0, 0, 0, 0, Math.PI / 2); as.add(new T.TorusGeometry(1.66, 0.018, 10, 100), 'glow', 0, 0, 0, 0, Math.PI / 2); as.inst(rb(0.03, 0.14, 0.03, 0.006), 'mint', range(40, (i) => { const a = i / 40 * 6.283; return [0, Math.cos(a) * 1.87, Math.sin(a) * 1.87, a, 0, 0]; })); });
-  s.tick = (t) => { lm.uniforms.t.value = t * 0.22; tok.position.set(((t * 0.5) % 3.9) - 1.5, 0.45, 0); scan.position.x = Math.sin(t * 0.55) * 1.9; };
+  s.tick = (t) => { lm.uniforms.t.value = t * 0.22; tok.position.set(((t * 0.5) % 3.9) - 1.5, 0.52, 0); scan.position.x = Math.sin(t * 0.55) * 1.9; };
   s.tick(0);
   return s;
 }
@@ -200,13 +201,13 @@ function agents() {
   const ai = s.part(V(0, -0.2, -0.2), V(0.35, 0.15, 0.7), V(0.3, 1.25, 0), { pop: 1 });
   ai.add(rb(1.25, 2.4, 0.1, 0.09), 'light'); ai.put(screenMesh(ai, 'chat', 1.13, 2.24, 512, 1015), 0, 0, 0.056);
   const ag = s.part(V(1.4, -0.2, -0.4), V(2.75, 0.55, -0.3), V(0.6, 1.1, 0.6), { pop: 1 });
-  ag.glass(1.9, 1.9, 1.9); const core = ag.group(); ag.into(core, () => { ag.add(new T.IcosahedronGeometry(0.4, 1), 'teal'); ag.add(new T.IcosahedronGeometry(0.18, 2), 'glow', 0, 0, 0.3); });
+  ag.glass(1.9, 1.9, 1.9); const core = ag.group(); ag.into(core, () => { ag.card(0.84, 0.84, step('robot', 'Agent', '', 1), 320, 0, 0, 0, 'teal', 0.12); });
   const orbit = ag.group(); ag.into(orbit, () => { ag.add(new T.TorusGeometry(0.7, 0.012, 8, 80), 'mint', 0, 0, 0, Math.PI / 2); range(4, (i) => { const a = i / 4 * 6.283; ag.add(rb(0.17, 0.17, 0.17), i % 2 ? 'light' : 'mint', Math.cos(a) * 0.7, 0, Math.sin(a) * 0.7); }); }); orbit.rotation.x = 0.3;
-  const go = s.part(V(0.5, -1.7, 0.8), V(0.6, -1.6, 2.4), V(0.55, 0.5, 0), { pop: 1 });
+  const go = s.part(V(0.5, -1.7, 0.8), V(0.6, -1.6, 2.4), V(0.6, 0.74, 0), { pop: 1 });
   go.add(rb(5, 0.08, 0.8), 'dark', 0, -0.25, 0); go.add(tube([[-1.8, -0.18, 0], [1.8, -0.18, 0]], 0.025, 4), 'glow');
-  range(4, (i) => { const x = -1.8 + i * 1.2; go.add(cyl(0.34, 0.12, 48), i === 1 ? 'teal' : 'light', x, -0.12, 0); if (i === 1) { go.add(rb(0.34, 0.28, 0.14, 0.03), 'light', x, 0.16, 0); go.add(new T.TorusGeometry(0.11, 0.028, 10, 28, Math.PI), 'light', x, 0.3, 0); } else { go.add(rb(0.07, 0.18, 0.06, 0.015), 'teal', x - 0.08, 0.1, 0, 0, 0, 0.75); go.add(rb(0.07, 0.36, 0.06, 0.015), 'teal', x + 0.07, 0.17, 0, 0, 0, -0.6); } });
+  [['books', 'Read manual', 'Allowed'], ['user-check', 'Book repair', 'Needs approval'], ['wrench', 'Reserve part', 'Allowed'], ['bell', 'Tell the team', 'Allowed']].forEach(([n, a, b], i) => { go.card(1.1, 0.78, step(n, a, b, i === 1), 420, -1.8 + i * 1.2, 0.22, 0.05, i === 1 ? 'teal' : 'light'); });
   const act = go.add(new T.SphereGeometry(0.1, 20, 14), 'glow');
-  s.tick = (t) => { core.rotation.y = Math.sin(t * 0.5) * 0.7; orbit.rotation.y = t * 0.4; const u = (t * 0.16) % 1; act.position.set(-1.8 + 3.6 * u, 0.62 + Math.abs(Math.sin(u * Math.PI * 3)) * 0.14, 0); };
+  s.tick = (t) => { core.rotation.y = 0.2 + Math.sin(t * 0.5) * 0.25; orbit.rotation.y = t * 0.4; const u = (t * 0.16) % 1; act.position.set(-1.8 + 3.6 * u, 0.82 + Math.abs(Math.sin(u * Math.PI * 3)) * 0.14, 0); };
   s.tick(0);
   return s;
 }

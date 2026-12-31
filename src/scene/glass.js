@@ -6,7 +6,7 @@ import { iconPath } from '../icons.js';
 import { canvasTex, cyl, make, rb, smooth, V } from './kit.js';
 
 const N = LAYERS.length, MINT = new T.Color(0x6fd6c8);
-const frost = (low, o = {}) => low
+export const frost = (low, o = {}) => low
   ? new T.MeshStandardMaterial({ color: 0x86b9bd, roughness: 0.3, metalness: 0.1, transparent: true, opacity: 0.34, depthWrite: false, envMapIntensity: 1.3 })
   : new T.MeshPhysicalMaterial({ color: 0xd4efef, transmission: 1, roughness: 0.36, thickness: 0.7, ior: 1.32, metalness: 0, attenuationColor: new T.Color(0x4fa9ab), attenuationDistance: 2.2, envMapIntensity: 1.1, specularIntensity: 1, emissive: new T.Color(0x1d5a5e), emissiveIntensity: 0.4, ...o });
 
@@ -17,7 +17,7 @@ function rounded(w, d, r) {
 }
 export const slabGeo = (w, h, d, r) => { const g = new T.ExtrudeGeometry(rounded(w, d, r), { depth: h, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 10 }); g.rotateX(-Math.PI / 2); return g; };
 export const neonGeo = (w, d, r, t = 0.013) => { const p = rounded(w, d, r).getSpacedPoints(120).map((v) => V(v.x, 0, v.y)); p.pop(); return new T.TubeGeometry(new T.CatmullRomCurve3(p, true), 200, t, 6, true); };
-const neon = () => new T.MeshBasicMaterial({ color: MINT.clone() });
+export const neon = () => new T.MeshBasicMaterial({ color: MINT.clone() });
 
 /* icon and name, drawn once per layer */
 const label = (i, two) => two
@@ -29,7 +29,7 @@ const label = (i, two) => two
     g.save(); g.translate(4, 12); g.scale(0.4, 0.4); g.fillStyle = '#8ff0e2'; g.fill(new Path2D(iconPath(LAYER_ICONS[i]))); g.restore();
     g.fillStyle = '#fff'; g.font = '600 68px Metropolis,sans-serif'; g.fillText(LAYERS[i].short, 136, 88);
   });
-const labelMat = (map) => new T.MeshBasicMaterial({ map, transparent: true, toneMapped: false, depthWrite: false });
+export const labelMat = (map) => new T.MeshBasicMaterial({ map, transparent: true, toneMapped: false, depthWrite: false });
 
 /* a few small objects that say what each layer is */
 function trinkets(i, mats) {

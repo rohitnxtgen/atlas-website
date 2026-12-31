@@ -1,6 +1,7 @@
 // Page structure: navigation, sections, glass cards, detail sheets and footer. The 3D scenes are driven by main.js.
 import { INTRO, LAYERS, ARCH, CLOSE } from './content.js';
 import * as D from './detail.js';
+import { MODEL, DELIVERY } from './pillars.js';
 import { icon } from './icons.js';
 
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -8,8 +9,10 @@ export const lines = (a) => a.map((l) => `<span class="ln"><span>${l}</span></sp
 const pair = (s) => s.split('|'), two = (n) => String(n).padStart(2, '0');
 const flow = (f) => `<ol class="flow">${f.map(pair).map(([h, s]) => `<li><b>${h}</b><span>${s}</span></li>`).join('')}</ol>`;
 const parts = (a) => `<ol class="parts">${a.map(([h, t]) => `<li><h3>${h}</h3><div><p>${t}</p></div></li>`).join('')}</ol>`;
+const owners = (keys, a) => `<ul class="own">${a.map((x, i) => `<li class="o${i}"><b>${keys[i]}</b>${x}</li>`).join('')}</ul>`;
+const model = (m) => `<section id="${m.id}" class="scene layer model"><div class="pin"><div class="panel"><p class="lbl fade">${icon(m.icon)}${m.tag}</p><h2>${lines([m.title])}</h2><p class="lede fade">${m.text}</p><ol class="parts">${m.parts.map(([h, t]) => `<li><h3>${h}</h3><div>${Array.isArray(t) ? owners(m.keys, t) : `<p>${t}</p>`}</div></li>`).join('')}</ol>${m.sum ? `<p class="sum fade">${m.sum}</p>` : ''}</div></div></section>`;
 const PDF = CLOSE.href;
-const NAV = [['platform', 'Platform'], ['who', 'Solutions'], ['in-use', 'In use'], ['trust', 'Trust'], ['services', 'Services'], ['technology', 'Technology']];
+const NAV = [['platform', 'Platform'], ['pillars', 'Pillars'], ['who', 'Solutions'], ['in-use', 'In use'], ['trust', 'Trust'], ['services', 'Services'], ['technology', 'Technology']];
 
 /* What each layer does for the one request shown in the intro, bottom layer first */
 export const JOURNEY = ['Runs on servers you control', 'Inside your private cloud', 'Given the capacity it needs', 'Signs the technician in', 'Finds the right manual page', 'Uses a tested model release', 'The model writes the answer', 'Checks what the agent may do'];
@@ -36,20 +39,21 @@ export function build() {
     <span class="here" aria-hidden="true"></span>
     <nav class="links" aria-label="Main"><i class="ink"></i>${NAV.map(([id, t], i) => i ? `<a href="#${id}">${t}</a>` : `<button class="drop" aria-expanded="false" aria-controls="mega">${t}${icon('caret-down')}</button>`).join('')}</nav>
     <button class="snd" data-sound aria-pressed="false" aria-label="Sound">${icon('speaker-high')}${icon('speaker-slash')}</button>
-    <a class="go" href="#start">Get started</a>
+    <button class="go" data-enquire>Enquire</button>
     <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu">${icon('list')}${icon('x')}</button></div>
     <div id="mega" class="gc" hidden><div class="mega-l">${LAYERS.map((l, i) => `<a href="#layer-${i + 1}">${icon(D.LAYER_ICONS[i])}<span><b>${l.short}</b><small>${l.tag}</small></span></a>`).join('')}</div>
-      <div class="mega-r"><a href="#control">${icon('sliders-horizontal')}<span><b>Atlas Control</b><small>Request, place and account</small></span></a><a href="#trust">${icon('shield-check')}<span><b>Atlas Assurance</b><small>Health, security, recovery</small></span></a><a href="#integrations">${icon('network')}<span><b>Integrations</b><small>24 interface classes</small></span></a><a href="#architecture">${icon('cube')}<span><b>Full architecture</b><small>All eight layers together</small></span></a></div></div>
-    <div id="menu" hidden>${NAV.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}<a href="#integrations">Integrations</a><a class="btn" href="#start">Get started</a></div>`;
+      <div class="mega-r"><a href="#control">${icon('sliders-horizontal')}<span><b>Atlas Control</b><small>Request, place and account</small></span></a><a href="#trust">${icon('shield-check')}<span><b>Atlas Assurance</b><small>Health, security, recovery</small></span></a><a href="#integrations">${icon('network')}<span><b>Integrations</b><small>24 interface classes</small></span></a><a href="#architecture">${icon('cube')}<span><b>Full architecture</b><small>All eight layers together</small></span></a><a href="#delivery">${icon('user-check')}<span><b>Responsibilities</b><small>Who acts and who decides</small></span></a></div></div>
+    <div id="menu" hidden>${NAV.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}<a href="#integrations">Integrations</a><a href="#start">How to begin</a><button class="btn" data-enquire>Enquire</button></div>`;
 
   $('#main').innerHTML = `
   <section id="top" class="scene hero"><div class="pin">
-    <div class="hero-text"><h1>${lines(INTRO.title)}</h1><p class="fade">${INTRO.statement}</p><div class="acts fade"><a class="btn" href="#platform">Explore the layers${icon('arrow-down')}</a><a class="btn ghost" href="#who">Who it’s for</a></div><button class="listen fade" data-sound aria-pressed="false">${icon('speaker-high')}<span>Play with sound</span></button></div>
+    <div class="hero-text"><h1>${lines(INTRO.title)}</h1><p class="fade">${INTRO.statement}</p><div class="acts fade"><a class="btn" href="#platform">Explore the layers${icon('arrow-down')}</a><button class="btn ghost" data-enquire>Enquire</button></div><button class="listen fade" data-sound aria-pressed="false">${icon('speaker-high')}<span>Play with sound</span></button></div>
     <div class="arrive"><h2>${D.PREFACE.lead}</h2><p>${D.PREFACE.text}</p><dl>${D.PREFACE.stats.map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl></div>
     <div class="ask gc" aria-hidden="true"><header>${icon('wrench')}<b>Maintenance app</b><i></i></header><p class="q">Which manual covers this pump?</p><p class="st"></p><p class="an">${icon('check')}Found it. Work order drafted for approval.</p></div>
   </div></section>
-  ${LAYERS.map((l, i) => `<section id="layer-${i + 1}" class="scene layer"><div class="pin"><div class="panel"><p class="lbl fade">${icon(D.LAYER_ICONS[i])}0${i + 1}. ${l.tag}</p><h2>${lines([l.title])}</h2><p class="lede fade">${l.text}</p>${parts(l.parts)}<button class="more fade" data-sheet="${i}">Read the full detail${icon('arrow-right')}</button></div></div></section>`).join('')}
-  <section id="architecture" class="scene arch"><div class="pin"><div class="panel"><h2>${lines([ARCH.title])}</h2><p class="lede fade">${ARCH.text}</p>${parts(ARCH.planes)}</div></div></section>
+  ${LAYERS.map((l, i) => `<section id="layer-${i + 1}" class="scene layer"><div class="pin"><div class="panel"><p class="lbl fade">${icon(D.LAYER_ICONS[i])}<span class="pl">Pillar 1</span>0${i + 1}. ${l.tag}</p><h2>${lines([l.title])}</h2><p class="lede fade">${l.text}</p>${parts(l.parts)}<button class="more fade" data-sheet="${i}">Read the full detail${icon('arrow-right')}</button></div></div></section>`).join('')}
+  <section id="architecture" class="scene arch"><div class="pin"><div class="panel"><p class="lbl fade">${icon('cube')}<span class="pl">Pillar 1</span>Atlas software</p><h2>${lines([ARCH.title])}</h2><p class="lede fade">${ARCH.text}</p>${parts(ARCH.planes)}</div></div></section>
+  ${MODEL.map(model).join('')}
 
   <div id="content">
   <section id="who" class="block"><div class="wrap">
@@ -80,12 +84,12 @@ export function build() {
   </div></section>
 
   <section id="services" class="block"><div class="wrap">
-    <h2 class="rv">Atlas Managed Operations</h2><p class="lead rv">${D.SERVICES.text}</p>
+    <p class="lbl rv">${icon('pulse')}Pillar 2</p><h2 class="rv">NxtGen Operations</h2><p class="lead rv">${D.SERVICES.text}</p>
     <div class="bento ops">${D.SERVICES.ops.map(([ic, h, p, l], i) => `<div class="gc rv" style="--i:${i % 2}"><div class="hd"><span class="orb">${icon(ic)}</span><em>${l.length} services</em></div><h3>${h}</h3><p>${p}</p><ul class="pills">${l.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
-    <h2 class="rv sub">Build, launch and operate</h2><p class="lead rv">${D.SERVICES.engText}</p>
+    <p class="lbl rv sub">${icon('brain')}Pillar 3</p><h2 class="rv">NxtGen AI &amp; Engineering</h2><p class="lead rv">${D.SERVICES.engText}</p>
     <div class="eng">${D.SERVICES.eng.map(([ic, h, p, l], i) => `<div class="rv" style="--i:${i}">${icon(ic)}<h3>${h}</h3><p>${p}</p><ul>${l.map((x) => `<li>${icon('check')}${x}</li>`).join('')}</ul></div>`).join('')}</div>
-    <h3 class="tt rv">Who acts and who decides</h3>
-    <div class="gc rv tw"><table><thead><tr><th>Activity</th><th>Atlas platform</th><th>Atlas service team</th><th>Customer authority</th></tr></thead><tbody>${D.SERVICES.who.map(([a, ...c]) => `<tr><th scope="row">${a}</th>${c.map((x, i) => `<td data-h="${['Atlas platform', 'Atlas service team', 'Customer authority'][i]}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <h3 class="tt rv">Responsibilities in day-to-day operation</h3>
+    <div class="gc rv tw"><table><thead><tr><th>Activity</th>${DELIVERY.keys.map((k) => `<th>${k}</th>`).join('')}</tr></thead><tbody>${DELIVERY.parts.map(([a, c]) => `<tr><th scope="row">${a}</th>${c.map((x, i) => `<td data-h="${DELIVERY.keys[i]}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note rv">${DELIVERY.sum}</p>
   </div></section>
 
   <section id="integrations" class="block"><div class="wrap">
@@ -102,19 +106,22 @@ export function build() {
   <section id="start" class="block"><div class="wrap">
     <h2 class="rv">How to begin</h2><p class="lead rv">${D.START.text}</p>
     <ol class="life four">${D.START.steps.map(([ic, h, p], i) => `<li class="gc rv" style="--i:${i}"><span class="orb">${icon(ic)}</span><h3>${i + 1}. ${h}</h3><p>${p}</p></li>`).join('')}</ol>
+    <div class="invite gc rv"><div><h3>Build your own Atlas</h3><p>Answer four quick questions, watch your platform take shape, then put your name on it.</p></div><button class="btn" data-enquire>Start building${icon('arrow-right')}</button></div>
   </div></section>
   </div>
 
-  <section id="finale"><div class="pin"><div class="fin-text"><p class="promise">${D.START.promise}</p><h2>${lines(CLOSE.title)}</h2><p>${D.START.promiseText}</p><div class="acts"><a class="btn" href="${PDF}" target="_blank" rel="noopener">${CLOSE.cta}${icon('arrow-up-right')}</a><a class="btn ghost" href="#start">How to begin</a></div></div></div></section>`;
+  <section id="finale"><div class="pin"><div class="fin-text"><p class="promise">${D.START.promise}</p><h2>${lines(CLOSE.title)}</h2><p>${D.START.promiseText}</p><div class="acts"><button class="btn" data-enquire>Build your own Atlas${icon('arrow-right')}</button><a class="btn ghost" href="${PDF}" target="_blank" rel="noopener">${CLOSE.cta}${icon('arrow-up-right')}</a></div></div></div></section>`;
 
   $('.foot').innerHTML = `<div class="wrap"><div class="foot-a"><a class="logo" href="#top" aria-label="Atlas home"><img src="./brand/Atlas-White-Teal-Transparent.svg" alt="Atlas"></a><p>${INTRO.statement}</p><a class="dl" href="${PDF}" target="_blank" rel="noopener">${icon('download-simple')}Product overview (PDF)</a></div>
     <nav aria-label="Platform"><h3>Platform</h3>${LAYERS.map((l, i) => `<a href="#layer-${i + 1}">${l.short}</a>`).join('')}</nav>
     <nav aria-label="Shared services"><h3>Shared services</h3><a href="#control">Atlas Control</a><a href="#trust">Atlas Assurance</a><a href="#integrations">Integrations</a><a href="#technology">Technology</a></nav>
-    <nav aria-label="Working with Atlas"><h3>Working with Atlas</h3><a href="#who">Solutions</a><a href="#in-use">In use</a><a href="#services">Services</a><a href="#start">How to begin</a></nav></div>`;
+    <nav aria-label="Delivery model"><h3>Delivery model</h3>${MODEL.map((m) => `<a href="#${m.id}">${m.short}</a>`).join('')}</nav>
+    <nav aria-label="Working with Atlas"><h3>Working with Atlas</h3><a href="#who">Solutions</a><a href="#in-use">In use</a><a href="#services">Services</a><a href="#start">How to begin</a><button data-enquire>Enquire</button></nav></div>`;
 }
 
 export function behave({ goTo, onLayer }) {
   const nav = $('.nav'), drop = $('.drop'), mega = $('#mega'), burger = $('.burger'), menu = $('#menu'), ink = $('.ink'), here = $('.here'), links = $$('.links>:not(.ink)');
+  $$('#menu [data-enquire]').forEach((b) => b.addEventListener('click', () => setMenu(false)));
   const setMega = (o) => { mega.hidden = !o; drop.setAttribute('aria-expanded', o); }, setMenu = (o) => { menu.hidden = !o; burger.setAttribute('aria-expanded', o); document.body.classList.toggle('menu', o); };
   const hover = matchMedia('(hover:hover)').matches; drop.onclick = () => setMega(hover ? true : mega.hidden); burger.onclick = () => setMenu(menu.hidden);
   if (hover) {
@@ -133,8 +140,8 @@ export function behave({ goTo, onLayer }) {
     const id = a.hash.slice(1), t = document.getElementById(id === 'platform' ? 'layer-1' : id); if (!t) return;
     e.preventDefault(); setMega(false); setMenu(false); goTo(t); history.pushState(null, '', a.hash);
   });
-  const place = (id) => { const key = /^(layer|arch|control)/.test(id) ? 'platform' : id === 'integrations' ? 'technology' : id; links.forEach((l) => l.classList.toggle('cur', key === (l.hash ? l.hash.slice(1) : 'platform'))); if (!$('.links').matches(':hover')) slide(cur());
-    const n = /^layer-(\d)/.exec(id); here.textContent = n ? LAYERS[n[1] - 1].short : { top: 'Overview', architecture: 'Architecture', control: 'Atlas Control', integrations: 'Integrations', start: 'How to begin', finale: 'Eight layers, one platform' }[id] || (cur()?.textContent ?? ''); };
+  const place = (id) => { const md = MODEL.find((m) => m.id === id), key = md ? 'pillars' : /^(layer|arch|control)/.test(id) ? 'platform' : id === 'integrations' ? 'technology' : id; links.forEach((l) => l.classList.toggle('cur', key === (l.hash ? l.hash.slice(1) : 'platform'))); if (!$('.links').matches(':hover')) slide(cur());
+    const n = /^layer-(\d)/.exec(id); here.textContent = md ? md.short : n ? LAYERS[n[1] - 1].short : { top: 'Overview', architecture: 'Architecture', control: 'Atlas Control', integrations: 'Integrations', start: 'How to begin', finale: 'Eight layers, one platform' }[id] || (cur()?.textContent ?? ''); };
   const spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) place(e.target.id); }), { rootMargin: '-45% 0px -54% 0px' }); $$('main section[id]').forEach((s) => spy.observe(s)); addEventListener('resize', () => slide(cur()));
 
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); $$('.rv').forEach((e) => io.observe(e));

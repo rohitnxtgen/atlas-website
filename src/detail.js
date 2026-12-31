@@ -175,7 +175,7 @@ export const TRUST = {
 
 /* p.20-21 */
 export const SERVICES = {
-  text: 'Atlas can operate the services you choose, from the datacentre and cloud to applications and data. The scope identifies who monitors each service, responds to incidents, carries out changes and restores it after a failure.',
+  text: 'NxtGen can operate the services you choose, from the datacentre and cloud to applications and data. The scope identifies who monitors each service, responds to incidents, carries out changes and restores it after a failure.',
   ops: [
     ['hard-drives', 'Foundation and cloud', 'Maintain server and GPU fleets, keep host and guest software up to date, and monitor capacity, power, cooling and storage health.', ['Site operations and remote hands', 'Bare metal and accelerator fleet operations', 'Cloud substrate and virtualisation', 'Virtual machine and operating system management', 'Storage and file system management']],
     ['network', 'Network and edge', 'Operate the paths that connect users, sites and workloads, including private access and traffic protection.', ['Network, IP and path operations', 'Application delivery and content delivery networks', 'Firewall and VPN management', 'Web, API and DDoS protection']],
@@ -187,13 +187,7 @@ export const SERVICES = {
     ['code', 'Atlas Software Engineering', 'Build, connect or modernise applications and data products. Bring in Atlas for the full delivery or the work your team needs help with.', ['Discovery and solution architecture', 'Custom application and integration engineering', 'Migration and application modernisation', 'Data engineering and analytics delivery', 'Independent quality and performance engineering', 'Managed application and DevSecOps operations']],
     ['brain', 'Atlas AI Engineering', 'Prepare the data, choose and evaluate models, integrate them into applications and measure how they perform in use.', ['AI assessment and model evaluation', 'AI data readiness and retrieval', 'Managed AI workspaces and accelerator platforms', 'Managed model serving and MLOps', 'Custom AI applications and agents', 'Managed AI assurance and improvement']],
   ],
-  engText: 'Atlas engineers design, build and support software and AI on the environment you choose. Each engagement defines what Atlas will deliver, how you will test it and who will run it after handover.',
-  who: [
-    ['Provision and release', 'Runs the configured workflows and records resource state.', 'Operates named services, checks fulfilment and manages handover.', 'Sets service profiles, capacity, quotas and access rules.'],
-    ['Incidents and change', 'Connects alerts, tickets and changes to the affected service.', 'Triages incidents, makes planned changes and restores service within scope.', 'Authorises customer-impacting changes and makes material risk decisions.'],
-    ['Security and recovery', 'Shows control status and runs the configured automation.', 'Investigates, contains, backs up and restores within its remit.', 'Sets key custody and protection rules and validates recovery.'],
-    ['Data and AI in production', 'Applies access and tool rules and records usage and actions.', 'Builds or runs the agreed pipeline, application, model or agent.', 'Determines data rights, permitted models and actions, and what goes into production.'],
-  ],
+  engText: 'NxtGen engineers design, build and support software and AI on the environment you choose. Each engagement defines what NxtGen will deliver, how you will test it and who will run it after handover.',
 };
 
 /* p.22 */
